@@ -12,9 +12,11 @@ import com.project.debtmanagementbackend.exception.ResourceNotFoundException;
 import com.project.debtmanagementbackend.repository.ContactRepository;
 import com.project.debtmanagementbackend.repository.DebtRepository;
 import com.project.debtmanagementbackend.repository.UserRepository;
+import com.project.debtmanagementbackend.security.services.UserDetailsImpl;
 import com.project.debtmanagementbackend.service.DebtService;
 import com.project.debtmanagementbackend.utils.DebtMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,21 +33,23 @@ public class DebtServiceImpl implements DebtService {
     private final UserRepository userRepository; // Dùng để lấy user giả
     private final DebtMapper debtMapper;
 
-    // TODO: Sau này sẽ lấy từ SecurityContext (Token)
-    private final Long MOCK_USER_ID = 1L;
+    private Long getCurrentUserId() {
+        UserDetailsImpl userDetails = (UserDetailsImpl) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return userDetails.getId();
+    }
 
     @Override
     @Transactional // Đảm bảo tính toàn vẹn dữ liệu
     public DebtResponse createDebt(DebtRequest request) {
         // 1. Kiểm tra User có tồn tại không
-        User user = userRepository.findById(MOCK_USER_ID)
+        User user = userRepository.findById(getCurrentUserId())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         // 2. Kiểm tra Contact có tồn tại và thuộc về User này không
         Contact contact = contactRepository.findById(request.getContactId())
                 .orElseThrow(() -> new ResourceNotFoundException("Contact not found"));
 
-        if (!contact.getUser().getId().equals(MOCK_USER_ID)) {
+        if (!contact.getUser().getId().equals(getCurrentUserId())) {
             throw new ResourceNotFoundException("Contact does not belong to this user");
         }
 
@@ -77,11 +81,11 @@ public class DebtServiceImpl implements DebtService {
 
         // Xử lý bộ lọc đơn giản (Logic này có thể tối ưu bằng Query động sau này)
         if (type != null) {
-            debts = debtRepository.findByUserIdAndType(MOCK_USER_ID, type);
+            debts = debtRepository.findByUserIdAndType(getCurrentUserId(), type);
         } else if (status != null) {
-            debts = debtRepository.findByUserIdAndStatus(MOCK_USER_ID, status);
+            debts = debtRepository.findByUserIdAndStatus(getCurrentUserId(), status);
         } else {
-            debts = debtRepository.findByUserId(MOCK_USER_ID);
+            debts = debtRepository.findByUserId(getCurrentUserId());
         }
 
         // Convert List<Entity> -> List<DTO>
@@ -96,10 +100,11 @@ public class DebtServiceImpl implements DebtService {
                 .orElseThrow(() -> new ResourceNotFoundException("Debt not found"));
 
         // Bảo mật: Không cho xem nợ của người khác
-        if (!debt.getUser().getId().equals(MOCK_USER_ID)) {
+        if (!debt.getUser().getId().equals(getCurrentUserId())) {
             throw new ResourceNotFoundException("Debt not found (Access Denied)");
         }
 
         return debtMapper.toResponse(debt);
     }
+
 }

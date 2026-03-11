@@ -9,9 +9,11 @@ import com.project.debtmanagementbackend.entity.enums.TransactionType;
 import com.project.debtmanagementbackend.exception.ResourceNotFoundException;
 import com.project.debtmanagementbackend.repository.DebtRepository;
 import com.project.debtmanagementbackend.repository.TransactionRepository;
+import com.project.debtmanagementbackend.security.services.UserDetailsImpl;
 import com.project.debtmanagementbackend.service.TransactionService;
 import com.project.debtmanagementbackend.utils.TransactionMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,8 +30,10 @@ public class TransactionServiceImpl implements TransactionService {
     private final DebtRepository debtRepository;
     private final TransactionMapper transactionMapper;
 
-    // Giả lập User ID
-    private final Long MOCK_USER_ID = 1L;
+    private Long getCurrentUserId() {
+        UserDetailsImpl userDetails = (UserDetailsImpl) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return userDetails.getId();
+    }
 
     @Override
     @Transactional // QUAN TRỌNG: Đảm bảo tính toàn vẹn (ACID)
@@ -39,7 +43,7 @@ public class TransactionServiceImpl implements TransactionService {
                 .orElseThrow(() -> new ResourceNotFoundException("Debt not found"));
 
         // 2. Security Check (Không cho người lạ trả nợ hộ user khác nếu chưa có auth)
-        if (!debt.getUser().getId().equals(MOCK_USER_ID)) {
+        if (!debt.getUser().getId().equals(getCurrentUserId())) {
             throw new ResourceNotFoundException("Access Denied");
         }
 
@@ -110,7 +114,7 @@ public class TransactionServiceImpl implements TransactionService {
         Debt debt = debtRepository.findById(debtId)
                 .orElseThrow(() -> new ResourceNotFoundException("Debt not found"));
 
-        if (!debt.getUser().getId().equals(MOCK_USER_ID)) {
+        if (!debt.getUser().getId().equals(getCurrentUserId())) {
             throw new ResourceNotFoundException("Access Denied");
         }
 
