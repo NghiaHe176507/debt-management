@@ -9,11 +9,14 @@ import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-@Data 
-public class DebtRequest {
 
+@Data
+public class DebtRequest {
     @NotNull(message = "Vui lòng chọn người trong danh bạ")
-    private Long contactId; // Chỉ nhận ID, không nhận cả object Contact
+    private Long contactId;
+
+    // THÊM TRƯỜNG NÀY
+    private Long categoryId;
 
     @NotNull(message = "Số tiền không được để trống")
     @Min(value = 1000, message = "Số tiền tối thiểu là 1000")
@@ -22,7 +25,7 @@ public class DebtRequest {
     @NotNull(message = "Loại nợ là bắt buộc (LOAN/BORROW)")
     private DebtType type;
 
-    private LocalDate startDate; // Nếu null sẽ lấy ngày hiện tại
+    private LocalDate startDate;
     private LocalDate dueDate;
     private String note;
 }

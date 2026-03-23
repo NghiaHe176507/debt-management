@@ -2,6 +2,7 @@ package com.project.debtmanagementbackend.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.SQLRestriction;
 
 @Entity
 @Table(name = "contacts")
@@ -10,6 +11,8 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+// Hibernate 6 (Spring Boot 3): Tự động thêm đuôi "AND is_deleted = false" vào mọi câu lệnh SELECT
+@SQLRestriction("is_deleted = false")
 public class Contact extends BaseEntity {
 
     @Column(nullable = false, length = 100)
@@ -23,8 +26,11 @@ public class Contact extends BaseEntity {
 
     private String address;
 
-    // Quan hệ User - Contact: 1 User có nhiều Contact
+    @Column(name = "is_deleted", nullable = false)
+    @Builder.Default
+    private Boolean isDeleted = false;
+
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false) // Khóa ngoại
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
 }

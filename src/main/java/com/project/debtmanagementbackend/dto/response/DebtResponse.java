@@ -8,6 +8,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+
 @Data
 @Builder
 public class DebtResponse {
@@ -16,8 +17,11 @@ public class DebtResponse {
     private String contactName;
     private String contactPhone;
 
-    private BigDecimal originalAmount; // Tiền gốc
-    private BigDecimal remainingAmount; // Tiền còn lại
+    // THÊM TRƯỜNG NÀY
+    private String categoryName;
+
+    private BigDecimal originalAmount;
+    private BigDecimal remainingAmount;
 
     private DebtType type;
     private DebtStatus status;

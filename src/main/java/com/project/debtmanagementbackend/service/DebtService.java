@@ -17,4 +17,6 @@ public interface DebtService {
 
     // Lấy chi tiết 1 khoản nợ
     DebtResponse getDebtById(Long id);
+
+    List<DebtResponse> getAllDebts(DebtType type, DebtStatus status, Long contactId, Long categoryId, Integer month, Integer year);
 }

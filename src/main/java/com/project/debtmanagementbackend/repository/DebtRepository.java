@@ -15,11 +15,23 @@ import java.util.List;
 @Repository
 public interface DebtRepository extends JpaRepository<Debt, Long> {
 
-    List<Debt> findByUserId(Long userId);
-
-    List<Debt> findByUserIdAndType(Long userId, DebtType type);
-
-    List<Debt> findByUserIdAndStatus(Long userId, DebtStatus status);
+    @Query("SELECT d FROM Debt d WHERE d.user.id = :userId " +
+            "AND (:type IS NULL OR d.type = :type) " +
+            "AND (:status IS NULL OR d.status = :status) " +
+            "AND (:contactId IS NULL OR d.contact.id = :contactId) " +
+            "AND (:categoryId IS NULL OR d.category.id = :categoryId) " +
+            "AND (:month IS NULL OR EXTRACT(MONTH FROM d.startDate) = :month) " +
+            "AND (:year IS NULL OR EXTRACT(YEAR FROM d.startDate) = :year) " +
+            "ORDER BY d.startDate DESC")
+    List<Debt> findWithAdvancedFilters(
+            @Param("userId") Long userId,
+            @Param("type") DebtType type,
+            @Param("status") DebtStatus status,
+            @Param("contactId") Long contactId,
+            @Param("categoryId") Long categoryId,
+            @Param("month") Integer month,
+            @Param("year") Integer year
+    );
 
     @Query("SELECT SUM(d.remainingAmount) FROM Debt d WHERE d.user.id = :userId AND d.type = 'LOAN' AND d.status != 'PAID'")
     BigDecimal sumTotalReceivable(@Param("userId") Long userId);

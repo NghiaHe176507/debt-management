@@ -17,19 +17,19 @@ import java.time.LocalDate;
 @Builder
 public class Debt extends BaseEntity {
 
-    @Column(nullable = false, precision = 15, scale = 2) // Định dạng tiền tệ
-    private BigDecimal amount; // Tiền gốc
+    @Column(nullable = false, precision = 15, scale = 2)
+    private BigDecimal amount;
 
     @Column(name = "remaining_amount", nullable = false, precision = 15, scale = 2)
-    private BigDecimal remainingAmount; // Tiền còn lại
+    private BigDecimal remainingAmount;
 
-    @Enumerated(EnumType.STRING) // Lưu Enum dưới dạng String trong DB (dễ đọc)
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private DebtType type;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    @Builder.Default // Giá trị mặc định khi dùng Builder
+    @Builder.Default
     private DebtStatus status = DebtStatus.UNPAID;
 
     @Column(name = "start_date", nullable = false)
@@ -40,13 +40,16 @@ public class Debt extends BaseEntity {
 
     private String note;
 
-    // Quan hệ với User
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    // Quan hệ với Contact
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contact_id", nullable = false)
     private Contact contact;
+
+    // THÊM TRƯỜNG NÀY ĐỂ KẾT NỐI VỚI BẢNG CATEGORIES
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    private Category category;
 }

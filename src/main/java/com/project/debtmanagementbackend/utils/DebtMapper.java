@@ -14,6 +14,8 @@ public class DebtMapper {
                 .id(debt.getId())
                 .contactName(debt.getContact().getName())
                 .contactPhone(debt.getContact().getPhone())
+                // Ánh xạ Category an toàn (vì category có thể null)
+                .categoryName(debt.getCategory() != null ? debt.getCategory().getName() : null)
                 .originalAmount(debt.getAmount())
                 .remainingAmount(debt.getRemainingAmount())
                 .type(debt.getType())
